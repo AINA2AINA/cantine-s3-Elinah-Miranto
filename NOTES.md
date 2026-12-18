@@ -82,6 +82,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 (Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
 
+- R1 sont fait directement dans la fonction route
+- R2 la vérification du format des dates est fait dans la fonction `checkDateFormat` dans `index.php`
+
 ---
 
 ## Réponses aux questions de réflexion
