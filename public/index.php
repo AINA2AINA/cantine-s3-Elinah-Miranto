@@ -65,6 +65,9 @@ Flight::route('POST /reserver', function () {
 
     $R1 = true;
     $R2 = true;
+    $R3 = true;
+    $R4 = true;
+    $verif = true;
 
     // VERIFICATION NOMBRE DE CHARACTERES
     if ( (1 <= strlen($client) && strlen($client) <= 40) == false )
@@ -104,31 +107,39 @@ Flight::route('POST /reserver', function () {
     }
 
 
-    if ( $R1 == false )
+    if ( $R1 == false && $verif == true )
     {
-        $message += "R1 ";
+        $verif = false;
+
+        $message = "R1 ";
         $type = "erreur";
     }
 
-    if ( $R2 == false )
+    if ( $R2 == false && $verif == true )
     {
-        $message += "R2 ";
+        $verif = false;
+
+        $message = "R2 ";
         $type = "erreur";
     }
-    if ( $R3 == false )
+    if ( $R3 == false && $verif == true )
     {
-        $message += "R3 ";
+        $verif = false;
+
+        $message = "R3 ";
         $type = "erreur";
     }
 
-    if ( $R4 == false )
+    if ( $R4 == false && $verif == true )
     {
-        $message += "R4 ";
+        $verif = false;
+
+        $message = "R4 ";
         $type = "erreur";
     }
 
    
-    if ( $R1 == false || $R2 == false || $R3 == false || $R4 == false )
+    if ( $verif == true )
     {
         $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
         $st->execute([
