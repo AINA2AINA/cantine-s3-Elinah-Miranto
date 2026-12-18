@@ -128,17 +128,19 @@ Flight::route('POST /reserver', function () {
     }
 
    
-
-    // $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
-    // $st->execute([
-    //     ':client' => $client,
-    //     ':menu' => $menu,
-    //     ':couverts' => $couverts,
-    //     ':date_debut' => $date_debut,
-    //     ':montant' => 0,
-    //     ':status' => 'confirmee',
-    //     ':date_reservation' => $date_jour
-    // ]);
+    if ( $R1 == false || $R2 == false || $R3 == false || $R4 == false )
+    {
+        $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
+        $st->execute([
+            ':client' => $client,
+            ':menu' => $menu,
+            ':couverts' => $couverts,
+            ':date_debut' => $date_debut,
+            ':montant' => 0,
+            ':status' => 'confirmee',
+            ':date_reservation' => $date_jour
+        ]);
+    }
 
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
