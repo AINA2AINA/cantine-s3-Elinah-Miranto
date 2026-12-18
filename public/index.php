@@ -22,12 +22,28 @@ Flight::route('GET /', function () {
     ]);
 });
 
-function checkDateFormat($date):bool {
-    if ( strlen($date) != 10 )
-        return false;
+function checkDateFormat($dateA, $dateB):bool {
+    try 
+    {
+        // VERIFICATION DATE DEBUT ET FIN
+        $a = new DateTime($dateA);
+        $b = new DateTime($dateB);
+        $ecart = (int) $a->diff($b)->format('%r%a');
 
-    if ( strcmp($date[4], '-') != 0 && strcmp($date[7], '-') != 0)
+        // VERIFICATION DUREE INFERIEURE A 5 JOURS ET POSITIF
+        if ( $ecart > 5 && $ecart < 0)
+            return false;
+
+        // VERIFIE QU'UNE DATE EXISTE VRAIMENT
+        $d = DateTime::createFromFormat('!Y-m-d', $texte);
+        $valide = $d !== false && $d->format('Y-m-d') === $texte;
+
+        if ( $valide == false )
+            return false;
+    } 
+    catch ( Exception $e ) {
         return false;
+    }
 
     return true;
 }
@@ -62,16 +78,8 @@ Flight::route('POST /reserver', function () {
     if ( $st->fetchColumn() == false )
         $R1 = false;
 
-    // VERIFICATION FORMAT DES DATES
-    if ( (checkDateFormat($date_debut) && checkDateFormat($date_fin) && checkDateFormat($date_jour)) == false )
-        $R2 = false;
-
-    // VERIFICATION DATE DEBUT AVANT DATE FIN
-    if ( (intval(substr($date_debut, 8, 2)) < intval(substr($date_fin, 8, 2))) == false )
-        $R2 = false;
-
-    // VERIFICATION DUREE INFERIEURE A 5 JOURS
-    if ( ( intval(substr($date_fin, 8, 2)) - intval(substr($date_debut, 8, 2)) ) > 5 )
+    // VERIFICATION DES DATES
+    if ( checkDateFormat($date_debut, $date_fin) == false )
         $R2 = false;
 
     if ( $R1 == false )
