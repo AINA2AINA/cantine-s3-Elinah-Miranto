@@ -30,9 +30,21 @@ Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData(); 
     $client     = $donnees['client']        ?? '';
     $menu       = $donnees['menu']          ?? '';
+    $couverts   = $donnees['couverts']      ?? '';
     $date_debut = $donnees['date_debut']    ?? '';
     $date_fin   = $donnees['date_fin']      ?? '';              
-    $date_jour  = $donnees['date_jour']     ?? '';   
+    $date_jour  = $donnees['date_jour']     ?? '';
+
+    $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
+    $st->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':date_debut' => $date_debut,
+        ':montant' => 0,
+        ':status' => 'confirmee',
+        ':date_reservation' => $date_jour
+    ]);
 
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
