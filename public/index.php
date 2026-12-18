@@ -83,18 +83,51 @@ Flight::route('POST /reserver', function () {
     // VERIFICATION DES DATES
     if ( checkDateFormat($date_debut, $date_fin) == false )
         $R2 = false;
+    
+    //VERFICATION QUE LA DATE DE RESERVATION EST ACCEPTE 2JOURS APRES LA RESERVATION SEULEMENT 
+    $jour = substr($date_jour,8,2);
+    $debut = substr($date_debut,8,2);
+    if (intval($jour) + 2 > intval($debut))
+        $R3 = false;
+
+    //VERIFICATION QUE COUVERTS RESERVES DOIT ETRE <= 120 
+    if ($message == null) {
+        $annee_mois = substr($date_debut, 0, 8); 
+        $premier    = intval(substr($date_debut, 8, 2));
+        $dernier    = intval(substr($date_fin, 8, 2));
+
+        $stmt = $pdo->prepare("SELECT COALESCE(SUM(couverts), 0) FROM reservation WHERE date_debut <= :jour");
+        $sum = $stmt->execute([":jour" => $date_debut]);
+    
+        if ( intval($sum) + intval($couverts) > 120 )
+            $R4 = false;
+    }
+
 
     if ( $R1 == false )
     {
-        $message = "R1";
+        $message += "R1 ";
         $type = "erreur";
     }
 
     if ( $R2 == false )
     {
-        $message = "R2";
+        $message += "R2 ";
         $type = "erreur";
     }
+    if ( $R3 == false )
+    {
+        $message += "R3 ";
+        $type = "erreur";
+    }
+
+    if ( $R4 == false )
+    {
+        $message += "R4 ";
+        $type = "erreur";
+    }
+
+   
 
     // $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
     // $st->execute([
