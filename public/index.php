@@ -34,11 +34,13 @@ function checkDateFormat($dateA, $dateB):bool {
         if ( $ecart > 5 && $ecart < 0)
             return false;
 
-        // VERIFIE QU'UNE DATE EXISTE VRAIMENT
-        $d = DateTime::createFromFormat('!Y-m-d', $texte);
-        $valide = $d !== false && $d->format('Y-m-d') === $texte;
+        // VERIFIE QUE LES DATES EXISTE VRAIMENT
+        $d = DateTime::createFromFormat('!Y-m-d', $dateA);
+        $valideA = $d !== false && $d->format('Y-m-d') === $dateA;
+        $d = DateTime::createFromFormat('!Y-m-d', $dateB);
+        $valideB = $d !== false && $d->format('Y-m-d') === $dateB;
 
-        if ( $valide == false )
+        if ( $valideA == false || $valideB == false )
             return false;
     } 
     catch ( Exception $e ) {
