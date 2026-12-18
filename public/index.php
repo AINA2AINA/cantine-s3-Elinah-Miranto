@@ -50,6 +50,41 @@ function checkDateFormat($dateA, $dateB):bool {
     return true;
 }
 
+
+function calculerEcart(string $dateA, string $dateB): int {
+    $a = new DateTime($dateA);
+    $b = new DateTime($dateB);
+    return (int) $a->diff($b)->format('%r%a');
+}
+
+// FONCTION CALCULER PRIX_BASE
+function calculerMontant(PDO $pdo, string $codeMenu, int $nbCouverts, string $date_debut, string $date_fin): float {
+
+    $stmt = $pdo->prepare("SELECT prix FROM menus WHERE code = :code");
+    $stmt->execute([':code' => $codeMenu]);
+    $prix = $stmt->fetchColumn();
+    $totale = $nbCouverts * $prix;
+
+    $ecart = calculerEcart($date_debut, $date_fin);
+    if ($ecart >= 2 && $ecart <= 4) {
+        $totale = $totale + $totale * 0.10;
+    }
+    else if ($ecart >= 5) {
+        $totale = $totale;
+    }
+
+    // PLUS DE 100repas : - 10 % DU MONTANT APRES MAJORATION
+    if ($nbCouverts >= 100) {
+        $totale = $totale - $totale * 0.10;
+    }
+
+    //ARRONDISSEMENT DU MONTANT FINAL
+    $totale = intdiv($totale , 100) * 100;   
+    return (float) $totale;
+}
+
+
+
 Flight::route('POST /reserver', function () {
     $message = null;
     $type    = null;
@@ -65,9 +100,6 @@ Flight::route('POST /reserver', function () {
 
     $R1 = true;
     $R2 = true;
-    $R3 = true;
-    $R4 = true;
-    $verif = true;
 
     // VERIFICATION NOMBRE DE CHARACTERES
     if ( (1 <= strlen($client) && strlen($client) <= 40) == false )
@@ -99,7 +131,7 @@ Flight::route('POST /reserver', function () {
         $premier    = intval(substr($date_debut, 8, 2));
         $dernier    = intval(substr($date_fin, 8, 2));
 
-        $stmt = $pdo->prepare("SELECT COALESCE(SUM(couverts), 0) FROM reservation WHERE date_debut <= :jour");
+        $stmt = $pdo->prepare("SELECT COALESCE(SUM(couverts), 0) FROM reservation WHERE date_debut <= :jour AND date_annulation = NULL");
         $sum = $stmt->execute([":jour" => $date_debut]);
     
         if ( intval($sum) + intval($couverts) > 120 )
@@ -107,39 +139,31 @@ Flight::route('POST /reserver', function () {
     }
 
 
-    if ( $R1 == false && $verif == true )
+    if ( $R1 == false )
     {
-        $verif = false;
-
-        $message = "R1 ";
+        $message += "R1 ";
         $type = "erreur";
     }
 
-    if ( $R2 == false && $verif == true )
+    if ( $R2 == false )
     {
-        $verif = false;
-
-        $message = "R2 ";
+        $message += "R2 ";
         $type = "erreur";
     }
-    if ( $R3 == false && $verif == true )
+    if ( $R3 == false )
     {
-        $verif = false;
-
-        $message = "R3 ";
+        $message += "R3 ";
         $type = "erreur";
     }
 
-    if ( $R4 == false && $verif == true )
+    if ( $R4 == false )
     {
-        $verif = false;
-
-        $message = "R4 ";
+        $message += "R4 ";
         $type = "erreur";
     }
 
    
-    if ( $verif == true )
+    if ( $R1 == false || $R2 == false || $R3 == false || $R4 == false )
     {
         $st = $pdo->prepare('INSERT INTO reservation(client, menu, couverts, date_debut, montant, status, date_reservation) VALUES(:client, :menu, :couverts, :date_debut, :montant, :status, :date_reservation)');
         $st->execute([
@@ -147,7 +171,7 @@ Flight::route('POST /reserver', function () {
             ':menu' => $menu,
             ':couverts' => $couverts,
             ':date_debut' => $date_debut,
-            ':montant' => 0,
+            ':montant' => calculerMontant($pdo, $menu, intval($couverts), $date_debut, $date_fin),
             ':status' => 'confirmee',
             ':date_reservation' => $date_jour
         ]);
