@@ -91,9 +91,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Parce que on pourrait vouloir de nouvelles conditions de contrôle différents de celles du navigateur.
+2. Cette règle est appliqué à la vérification de la condition R4.
+3. Cette vérification  par ordre défini la priorité d'affichage des erreurs.
 
 ### Niveau 2
 
