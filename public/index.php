@@ -187,6 +187,37 @@ Flight::route('POST /reserver', function () {
     ]);
 });
 
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData(); 
+    $date_jour = $donnees['date_jour'] ?? '';
+
+    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $rs = $stmt->fetch();
+    $date_debut = $rs['date_debut'] ?? '';
+    $montant = $rs['montant'] ?? '';
+
+    $ecart   = calculerEcart($date_jour, $date_debut);
+    $percent = 0;
+
+    if      ( $ecart >= 7 )
+        $percent = 100;
+    else if ( $ecart >= 3 )
+        $percent = 50;
+    else if ( $ecart >= 0 )
+        $percent = 0;
+
+    $stmt = $pdo->prepare('UPDATE reservations SET statut = :statut, date_annulation = :jour, remboursement = :remboursement WHERE id = :id');
+    $stmt->execute([
+        ':statut' => 'annulee',
+        ':date_annnulation' => $date_jour,
+        'remboursement' => invalt($montant) * $percent / 100,
+        ':id' => $id
+        ]);
+    $rs = $stmt->fetch();
+});
+
 Flight::set('flight.debug', true);
 
 Flight::start();
