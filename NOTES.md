@@ -4,11 +4,11 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | RAMANANTSOA Elinah Fitiavana | ETU | 4737 |
+| Étudiant B | RAZANAJATOVO Aina Miranto | ETU | 4676 |
 
 Adresse du dépôt public : 
-
+https://github.com/AINA2AINA/cantine-s3-Elinah-Miranto
 ---
 
 ## Aide-mémoire
